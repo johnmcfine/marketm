@@ -1,0 +1,54 @@
+import time
+import random
+
+# Parámetros básicos
+SPREAD = 0.5      # separación en precio respecto al mid
+SIZE = 0.01       # tamaño de cada orden
+SLEEP = 1         # segundos entre iteraciones
+
+# Estado simulado del mercado
+best_bid = 100.0
+best_ask = 100.2
+
+def get_market_price():
+    """Simula movimiento del mercado."""
+    global best_bid, best_ask
+    # Pequeño movimiento aleatorio
+    move = random.uniform(-0.1, 0.1)
+    best_bid += move
+    best_ask += move
+    # Asegurar que ask > bid
+    if best_ask <= best_bid:
+        best_ask = best_bid + 0.1
+    return best_bid, best_ask
+
+def place_limit_order(side, price, size):
+    """Simula poner una orden límite."""
+    print(f"Colocando {side} límite: size={size}, price={price:.2f}")
+
+def cancel_all_orders():
+    """Simula cancelar todas las órdenes anteriores."""
+    print("Cancelando órdenes existentes...")
+
+def market_maker_loop():
+    while True:
+        bid, ask = get_market_price()
+        mid = (bid + ask) / 2
+
+        # Cancelamos órdenes viejas
+        cancel_all_orders()
+
+        # Calculamos precios de compra y venta
+        buy_price = mid - SPREAD
+        sell_price = mid + SPREAD
+
+        # Colocamos órdenes
+        place_limit_order("BUY", buy_price, SIZE)
+        place_limit_order("SELL", sell_price, SIZE)
+
+        print(f"Mercado: bid={bid:.2f}, ask={ask:.2f}, mid={mid:.2f}")
+        print("-" * 40)
+        time.sleep(SLEEP)
+
+if __name__ == "__main__":
+    market_maker_loop()
